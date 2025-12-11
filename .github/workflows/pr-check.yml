@@ -1,23 +1,48 @@
-name: PR Check Workflow
+name: PR Check and Auto Push Workflow
 
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 
 jobs:
-  build:
+  build-and-push:
     runs-on: ubuntu-latest
-    
+
     steps:
+      # 1️⃣ Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }} # لازم عشان push من workflow على نفس المستودع
 
+      # 2️⃣ Run basic tests
       - name: Run basic tests
         run: |
           echo "Running tests..."
           echo "Tests passed successfully!"
 
+      # 3️⃣ Show PR Info
       - name: Show PR Info
         run: |
           echo "Pull Request from: ${{ github.actor }}"
           echo "Branch: ${{ github.head_ref }}"
+
+      # 4️⃣ Configure Git
+      - name: Configure Git
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+
+      # 5️⃣ Make changes (مثال)
+      - name: Make changes
+        run: |
+          echo "Automatic update at $(date)" >> update.txt
+
+      # 6️⃣ Commit and Push
+      - name: Commit and Push changes
+        run: |
+          git add .
+          git commit -m "Automatic update from workflow" || echo "No changes to commit"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
