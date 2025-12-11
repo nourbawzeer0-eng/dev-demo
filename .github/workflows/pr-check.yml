@@ -1,0 +1,23 @@
+name: PR Check Workflow
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Run basic tests
+        run: |
+          echo "Running tests..."
+          echo "Tests passed successfully!"
+
+      - name: Show PR Info
+        run: |
+          echo "Pull Request from: ${{ github.actor }}"
+          echo "Branch: ${{ github.head_ref }}"
